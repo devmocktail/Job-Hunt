@@ -1,0 +1,91 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { checkAccess, dataSourceLabel } from '@/lib/api';
+import { colors, fonts, radius } from '@/theme';
+import { Backdrop } from './Backdrop';
+import { Button } from './Button';
+import { Txt } from './Txt';
+
+/**
+ * A hosted Orbit server is private: it asks for its access key. This asks for it once per device,
+ * then shows the app. A server with no key, or one that can't be reached right now, goes straight in.
+ */
+export function AccessGate({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const [state, setState] = useState<'checking' | 'ok' | 'needsKey'>('checking');
+  const [key, setKey] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    checkAccess().then((r) => setState(r === 'needsKey' ? 'needsKey' : 'ok'));
+  }, []);
+
+  if (state === 'checking') return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  if (state === 'ok') return <>{children}</>;
+
+  const submit = async () => {
+    const k = key.trim();
+    if (!k || busy) return;
+    setBusy(true);
+    setError(null);
+    const r = await checkAccess(k);
+    setBusy(false);
+    if (r === 'ok') setState('ok');
+    else setError(r === 'needsKey' ? 'That key did not work. Check it and try again.' : 'Could not reach your Orbit server. Check your internet and try again.');
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <Backdrop />
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={[styles.wrap, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 }]}
+      >
+        <Txt variant="title">Connect to your Orbit</Txt>
+        <Txt variant="body" style={{ color: colors.textDim }}>
+          Your Orbit server is private. Enter the access key you set on it. Each phone or browser asks once.
+        </Txt>
+        <TextInput
+          value={key}
+          onChangeText={setKey}
+          placeholder="Access key"
+          placeholderTextColor={colors.textMute}
+          secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="go"
+          onSubmitEditing={submit}
+          style={styles.input}
+          accessibilityLabel="Access key"
+        />
+        {error ? (
+          <Txt variant="small" style={{ color: colors.coral }}>
+            {error}
+          </Txt>
+        ) : null}
+        <Button title="Connect" icon="key-outline" onPress={submit} loading={busy} disabled={!key.trim()} />
+        <Txt variant="caption" style={{ textAlign: 'center' }}>
+          {dataSourceLabel}
+        </Txt>
+      </KeyboardAvoidingView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { flex: 1, paddingHorizontal: 24, gap: 16, justifyContent: 'center' },
+  input: {
+    height: 54,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.borderHi,
+    backgroundColor: colors.glass,
+    paddingHorizontal: 16,
+    color: colors.text,
+    fontFamily: fonts.medium,
+    fontSize: 16,
+  },
+});

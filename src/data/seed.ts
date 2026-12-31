@@ -1,0 +1,188 @@
+import type { Contact, Job, Profile } from '@/lib/types';
+
+/**
+ * Made-up demo data: every person, company, job and link here is fictional.
+ * Used until the backend is connected (EXPO_PUBLIC_API_URL).
+ */
+
+const API_BEFORE = 'Worked on backend features and fixed bugs in the order system.';
+const API_AFTER = 'Built ASP.NET Core Web API endpoints in C# for the order system, backed by SQL Server stored procedures, and fixed production bugs.';
+const BOT_BEFORE = 'Made a support chatbot for the help centre.';
+const BOT_AFTER = 'Built an LLM support assistant for the help centre with prompt templates, tool calling and human review of low-confidence answers.';
+
+const link = (path: string) => `https://example.com/${path}`;
+
+const recruiter = (name: string, company: string, note: string): Contact => ({
+  name,
+  title: `Talent Acquisition, ${company}`,
+  relation: 'Recruiter',
+  linkedin: link(`people/${name.toLowerCase().replace(/\s+/g, '-')}`),
+  hook: 'Role angle',
+  note,
+});
+
+export const SEED_JOBS: Job[] = [
+  // ───────────── Bengaluru ─────────────
+  {
+    id: 'bluepeak-1001',
+    title: 'C# .NET Developer',
+    company: 'Bluepeak Demo Systems',
+    companyInfo: 'IT services · 1K–5K · 2 openings',
+    url: link('jobs/1001'),
+    secondUrl: link('jobs/1002'),
+    postedAt: '2026-12-28T08:30:00Z',
+    city: 'Bengaluru',
+    workMode: 'Office',
+    experience: '0–2 yrs',
+    track: 'dotnet',
+    breakdown: { title: 0.92, skills: 0.94, domain: 0.7, logistics: 1 },
+    matched: ['C#', 'LINQ', 'SQL Server', 'Stored procedures', 'Unit testing'],
+    why: ['Core C# job: LINQ, SQL Server, stored procedures and unit testing', 'Junior opening in Bengaluru, your priority city'],
+    watchOuts: ['Names a unit-test framework; your resume only says "unit testing"'],
+    changes: [
+      { id: 'c1', kind: 'KEYWORD', text: 'Name the unit-test framework you actually use (NUnit, xUnit or MSTest).' },
+      { id: 'c2', kind: 'STRUCTURE', text: 'Move C#, LINQ and SQL Server to the top of your skills.' },
+      { id: 'c3', kind: 'REWRITE', text: 'Lead your backend bullet with the stack.', before: API_BEFORE, after: API_AFTER },
+    ],
+    gaps: ['.NET Framework'],
+    contact: recruiter('Demo Recruiter One', 'Bluepeak Demo Systems', 'Saw the C# .NET Developer opening in Bengaluru. I build ASP.NET Core APIs in C# with SQL Server stored procedures and unit tests for an order system. Would my profile be worth a look?'),
+    backup: 'Demo Recruiter Two, Bluepeak Demo Systems',
+  },
+  {
+    id: 'lumenleaf-1003',
+    title: 'AI Engineer',
+    company: 'Lumenleaf Demo Labs',
+    companyInfo: 'AI product company · 51–200',
+    url: link('jobs/1003'),
+    postedAt: '2026-12-28T06:00:00Z',
+    city: 'Bengaluru',
+    workMode: 'Hybrid',
+    workModeDetail: '3 office days',
+    experience: '~2 yrs',
+    track: 'ai',
+    breakdown: { title: 0.9, skills: 0.84, domain: 0.75, logistics: 1 },
+    matched: ['LLMs', 'Prompt engineering', 'REST APIs', 'C#'],
+    why: ['LLM features, prompt design and API integrations match your support assistant', 'Asks for about two years'],
+    watchOuts: ['Wants vector search experience'],
+    changes: [
+      { id: 'c1', kind: 'REWRITE', text: 'Describe the chatbot as an LLM feature.', before: BOT_BEFORE, after: BOT_AFTER },
+      { id: 'c2', kind: 'KEYWORD', text: 'Write "prompt engineering" and "LLM" word for word in your summary.' },
+    ],
+    gaps: ['Vector search'],
+    contact: recruiter('Demo Recruiter Three', 'Lumenleaf Demo Labs', 'Saw the AI Engineer role in Bengaluru. I built an LLM support assistant with prompt templates and tool calling, served through C# APIs. Would my profile be worth a look for this one?'),
+  },
+  {
+    id: 'cedarbyte-1004',
+    title: '.NET Core and Angular Developer',
+    company: 'Cedarbyte Demo Tech',
+    companyInfo: 'Software services · 5K–10K',
+    url: link('jobs/1004'),
+    postedAt: '2026-12-26T09:00:00Z',
+    city: 'Bengaluru',
+    workMode: 'Hybrid',
+    workModeDetail: '4 office days',
+    experience: '3–5 yrs',
+    track: 'dotnet',
+    breakdown: { title: 0.68, skills: 0.88, domain: 0.7, logistics: 1 },
+    matched: ['.NET Core', 'C#', 'Angular', 'SQL Server', 'CI/CD'],
+    why: ['.NET Core, Angular, SQL Server and CI/CD are all on your resume'],
+    watchOuts: ['Asks for 3–5 years', 'Microservices experience missing'],
+    changes: [
+      { id: 'c1', kind: 'KEYWORD', text: 'Write "CI/CD" word for word next to your pipelines work.' },
+      { id: 'c2', kind: 'STRUCTURE', text: 'Put your Angular work next to the API work in the same project.' },
+    ],
+    gaps: ['Microservices', '3–5 years'],
+  },
+  {
+    id: 'quillstone-1005',
+    title: 'Associate Software Engineer (.NET)',
+    company: 'Quillstone Demo Finance',
+    companyInfo: 'Finance software · 201–500',
+    url: link('jobs/1005'),
+    postedAt: '2026-12-25T10:00:00Z',
+    city: 'Bengaluru',
+    workMode: 'Office',
+    experience: 'Entry level',
+    track: 'dotnet',
+    breakdown: { title: 0.88, skills: 0.8, domain: 0.55, logistics: 1 },
+    matched: ['C#', 'ASP.NET Core', 'SQL Server', 'Git'],
+    why: ['Entry-level .NET role built around C#, ASP.NET Core and SQL Server'],
+    watchOuts: ['Finance experience preferred', 'No contact found'],
+    changes: [{ id: 'c1', kind: 'REWRITE', text: 'Name the stack in your backend bullet.', before: API_BEFORE, after: API_AFTER }],
+    gaps: ['Finance domain'],
+  },
+
+  // ───────────── Other Indian cities and remote ─────────────
+  {
+    id: 'harborline-1006',
+    title: 'Software Developer (.NET Core Web API)',
+    company: 'Harborline Demo Logistics',
+    companyInfo: 'Logistics SaaS · 51–200',
+    url: link('jobs/1006'),
+    postedAt: '2026-12-28T04:00:00Z',
+    city: 'Hyderabad',
+    workMode: 'Office',
+    experience: '2–4 yrs',
+    track: 'dotnet',
+    breakdown: { title: 0.82, skills: 0.93, domain: 0.8, logistics: 0.6 },
+    matched: ['.NET Core Web API', 'C#', 'Angular', 'SQL Server'],
+    why: ['Order and shipment APIs in C# are close to your order-system work'],
+    watchOuts: ['MongoDB preferred', 'Five days on site'],
+    changes: [{ id: 'c1', kind: 'KEYWORD', text: 'Write ".NET Core Web API" word for word in your backend skills.' }],
+    gaps: ['MongoDB (optional)'],
+    contact: recruiter('Demo Recruiter Four', 'Harborline Demo Logistics', 'Saw the .NET Core Web API role in Hyderabad. I build C# Web APIs and Angular screens for an order system, which is close to your logistics product. Would my profile be worth a look?'),
+  },
+  {
+    id: 'orchard-1007',
+    title: 'Generative AI Developer',
+    company: 'Orchard Demo Software',
+    companyInfo: 'IT services · 10K+',
+    url: link('jobs/1007'),
+    postedAt: '2026-12-27T08:00:00Z',
+    city: 'Pune',
+    workMode: 'Hybrid',
+    experience: '2–5 yrs',
+    track: 'ai',
+    breakdown: { title: 0.76, skills: 0.78, domain: 0.7, logistics: 0.6 },
+    matched: ['Generative AI', 'LLMs', 'REST APIs'],
+    why: ['Generative AI apps built on LLMs and REST APIs'],
+    watchOuts: ['Retrieval (RAG) experience missing'],
+    changes: [{ id: 'c1', kind: 'REWRITE', text: 'Name the assistant as generative AI work.', before: BOT_BEFORE, after: BOT_AFTER }],
+    gaps: ['RAG'],
+  },
+  {
+    id: 'pebbleworks-1008',
+    title: 'Associate AI Engineer',
+    company: 'Pebbleworks Demo AI',
+    companyInfo: 'AI startup · 11–50',
+    url: link('jobs/1008'),
+    postedAt: '2026-12-27T06:00:00Z',
+    city: 'Remote',
+    workMode: 'Remote',
+    experience: '0–2 yrs',
+    track: 'ai',
+    breakdown: { title: 0.9, skills: 0.74, domain: 0.8, logistics: 1 },
+    matched: ['LLMs', 'Prompt engineering', 'APIs', 'Git'],
+    why: ['Junior remote role on LLM features, prompts and APIs'],
+    watchOuts: ['Python-first stack'],
+    changes: [{ id: 'c1', kind: 'KEYWORD', text: 'Put "LLMs", "APIs" and "Git" in your summary.' }],
+    gaps: ['Python'],
+    contact: recruiter('Demo Recruiter Five', 'Pebbleworks Demo AI', 'Saw the Associate AI Engineer role. I built an LLM support assistant with prompt templates, tool calling and human review, served through REST APIs. Would my profile be worth a look?'),
+  },
+];
+
+export const SAMPLE_PROFILE: Profile = {
+  name: 'Sample Candidate',
+  headline: '.NET Developer · AI features',
+  location: 'India',
+  currentRole: 'Software Engineer · Example Company',
+  startedAt: '2025-01-01',
+  education: 'B.Tech Computer Science · Example University · 2024',
+  summary: 'Builds an order-management web app in ASP.NET Core, C#, Angular and SQL Server, and added an LLM support assistant to it.',
+  skills: [
+    { group: 'Backend', items: ['C#', 'ASP.NET Core', '.NET Core Web API', 'LINQ', 'SQL Server'] },
+    { group: 'Frontend', items: ['Angular', 'TypeScript'] },
+    { group: 'AI', items: ['LLMs', 'Prompt engineering'] },
+    { group: 'Tools', items: ['Git', 'CI/CD', 'Unit testing'] },
+  ],
+};

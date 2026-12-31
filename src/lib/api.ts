@@ -1,0 +1,125 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
+import type { DocumentPickerAsset } from 'expo-document-picker';
+import { File as ExpoFile } from 'expo-file-system';
+
+import { SAMPLE_PROFILE, SEED_JOBS } from '@/data/seed';
+import type { Job, Preferences, Profile } from './types';
+
+/**
+ * Backend contract (ASP.NET Core, see ../orbit-api):
+ *   POST /api/resume   multipart "file"  → Profile   (Claude reads the resume)
+ *   GET  /api/jobs?roles=&cities=&otherCities=&modes=&exp=&hour= → Job[] (Apify fetch + Claude scoring, refreshed daily)
+ * Without EXPO_PUBLIC_API_URL the app runs on made-up demo data.
+ * EXPO_PUBLIC_API_URL=same-origin is for the web build the Orbit server hosts itself: it calls the
+ * address the page was opened from.
+ * A server with an access key gets it as X-Orbit-Key. The user types the key once (AccessGate) and the
+ * device keeps it, so it is never built into the app or the public web page.
+ */
+const RAW_URL = process.env.EXPO_PUBLIC_API_URL?.trim();
+const API_URL =
+  RAW_URL === 'same-origin'
+    ? Platform.OS === 'web' && typeof window !== 'undefined'
+      ? window.location.origin
+      : undefined
+    : RAW_URL?.replace(/\/$/, '');
+
+const KEY_STORAGE = 'orbit.accessKey.v1';
+const ACCESS_TIMEOUT_MS = 8000;
+let accessKey: string | undefined = process.env.EXPO_PUBLIC_API_KEY || undefined;
+const headers = (): Record<string, string> => (accessKey ? { 'X-Orbit-Key': accessKey } : {});
+
+export class AccessKeyError extends Error {
+  constructor() {
+    super('Your Orbit server needs your access key. Close and reopen the app to enter it.');
+  }
+}
+
+/**
+ * Checks the server with the saved key, or with `key` and keeps it if the server accepts it.
+ * 'offline' when the server can't be reached, so the app still opens with the jobs it saved.
+ */
+export async function checkAccess(key?: string): Promise<'ok' | 'needsKey' | 'offline'> {
+  if (!API_URL) return 'ok';
+  if (key === undefined) {
+    const saved = await AsyncStorage.getItem(KEY_STORAGE).catch(() => null);
+    if (saved) accessKey = saved;
+  }
+  const k = key ?? accessKey;
+  try {
+    const res = await Promise.race([
+      fetch(`${API_URL}/api/status`, { headers: k ? { 'X-Orbit-Key': k } : {} }),
+      wait(ACCESS_TIMEOUT_MS).then(() => null), // the app shows nothing until this answers
+    ]);
+    if (res?.status === 401) return 'needsKey';
+    if (!res?.ok) return 'offline'; // no answer, or an error that says nothing about the key
+    if (key !== undefined) {
+      accessKey = key;
+      await AsyncStorage.setItem(KEY_STORAGE, key).catch(() => {});
+    }
+    return 'ok';
+  } catch {
+    return 'offline';
+  }
+}
+
+/** The server answers errors as problem+json; show its `detail` when there is one. */
+async function failure(res: Response, fallback: string) {
+  if (res.status === 401) return new AccessKeyError();
+  const body = (await res.json().catch(() => null)) as { detail?: string; title?: string } | null;
+  return new Error(body?.detail ?? body?.title ?? `${fallback} (${res.status})`);
+}
+
+export const isDemoMode = !API_URL;
+/** PDF goes to Claude as is; the server pulls the text out of .docx. Old binary .doc isn't supported. */
+export const RESUME_TYPES = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+export const dataSourceLabel = API_URL ? API_URL.replace(/^https?:\/\//, '') : 'Demo data';
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export interface JobsResult {
+  jobs: Job[];
+  /** The server is still fetching or scoring, so more jobs are on the way. */
+  partial: boolean;
+}
+
+export async function fetchJobs(prefs: Preferences): Promise<JobsResult> {
+  if (!API_URL) {
+    await wait(650);
+    return { jobs: SEED_JOBS, partial: false };
+  }
+  const q = new URLSearchParams({
+    roles: prefs.roles.join(','),
+    cities: prefs.cities.join(','),
+    otherCities: String(prefs.includeOtherCities),
+    modes: prefs.workModes.join(','),
+    exp: prefs.experience.join(','),
+    hour: String(prefs.refreshHour),
+  });
+  const res = await fetch(`${API_URL}/api/jobs?${q}`, { headers: headers() });
+  if (!res.ok) throw await failure(res, "Couldn't load jobs");
+  return { jobs: (await res.json()) as Job[], partial: res.headers.get('X-Orbit-Refreshing') === 'true' };
+}
+
+export async function uploadResume(asset: DocumentPickerAsset): Promise<Profile> {
+  const resumeFile = { name: asset.name, size: asset.size, uploadedAt: new Date().toISOString() };
+  if (!API_URL) {
+    await wait(2600);
+    return { ...SAMPLE_PROFILE, resumeFile };
+  }
+  let init: RequestInit;
+  if (Platform.OS === 'web' && asset.file) {
+    const form = new FormData();
+    form.append('file', asset.file);
+    init = { method: 'POST', body: form, headers: headers() };
+  } else {
+    // On a phone, Expo's fetch can't put a picked file into a form, so send the file's bytes
+    // as the body. The server tells PDF from Word by the bytes themselves.
+    const bytes = new Uint8Array(await new ExpoFile(asset.uri).arrayBuffer());
+    init = { method: 'POST', body: bytes, headers: { ...headers(), 'Content-Type': 'application/octet-stream' } };
+  }
+  const res = await fetch(`${API_URL}/api/resume`, init);
+  if (!res.ok) throw await failure(res, "Couldn't read the resume");
+  const profile = (await res.json()) as Profile;
+  return { ...profile, resumeFile };
+}

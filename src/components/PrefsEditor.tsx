@@ -1,0 +1,70 @@
+import { StyleSheet, View } from 'react-native';
+
+import type { ExperienceBand, Preferences, Track, WorkMode } from '@/lib/types';
+import { Chip } from './Chip';
+import { Txt } from './Txt';
+
+export const CITY_OPTIONS = ['Bengaluru', 'Hyderabad', 'Chennai', 'Pune', 'Mumbai', 'Gurugram', 'Noida'];
+const ROLE_OPTIONS: { key: Track; label: string; icon: 'code-slash' | 'sparkles' }[] = [
+  { key: 'dotnet', label: '.NET Developer', icon: 'code-slash' },
+  { key: 'ai', label: 'AI Engineer', icon: 'sparkles' },
+];
+const MODE_OPTIONS: { key: WorkMode; icon: 'business' | 'git-compare' | 'globe' }[] = [
+  { key: 'Office', icon: 'business' },
+  { key: 'Hybrid', icon: 'git-compare' },
+  { key: 'Remote', icon: 'globe' },
+];
+const EXP_OPTIONS: { key: ExperienceBand; label: string }[] = [
+  { key: '0-2', label: '0–2 yrs' },
+  { key: '2-5', label: '2–5 yrs' },
+];
+
+function toggle<T>(list: T[], item: T, keepOne = true): T[] {
+  if (list.includes(item)) return keepOne && list.length === 1 ? list : list.filter((x) => x !== item);
+  return [...list, item];
+}
+
+/** Role, city, work-mode and experience pickers, shared by onboarding and Profile. */
+export function PrefsEditor({ prefs, onChange }: { prefs: Preferences; onChange: (p: Partial<Preferences>) => void }) {
+  return (
+    <View style={{ gap: 20 }}>
+      <Group title="Roles">
+        {ROLE_OPTIONS.map((r) => (
+          <Chip key={r.key} label={r.label} icon={r.icon} selected={prefs.roles.includes(r.key)} onPress={() => onChange({ roles: toggle(prefs.roles, r.key) })} />
+        ))}
+      </Group>
+      <Group title="Cities" hint={prefs.cities[0] ? `${prefs.cities[0]} is your priority` : undefined}>
+        {CITY_OPTIONS.map((c) => (
+          <Chip key={c} label={c} selected={prefs.cities.includes(c)} onPress={() => onChange({ cities: toggle(prefs.cities, c) })} />
+        ))}
+        <Chip label="Rest of India too" icon="earth" selected={prefs.includeOtherCities} onPress={() => onChange({ includeOtherCities: !prefs.includeOtherCities })} />
+      </Group>
+      <Group title="Work setup">
+        {MODE_OPTIONS.map((m) => (
+          <Chip key={m.key} label={m.key === 'Office' ? 'Office (WFO)' : m.key} icon={m.icon} selected={prefs.workModes.includes(m.key)} onPress={() => onChange({ workModes: toggle(prefs.workModes, m.key) })} />
+        ))}
+      </Group>
+      <Group title="Experience level">
+        {EXP_OPTIONS.map((e) => (
+          <Chip key={e.key} label={e.label} selected={prefs.experience.includes(e.key)} onPress={() => onChange({ experience: toggle(prefs.experience, e.key) })} />
+        ))}
+      </Group>
+    </View>
+  );
+}
+
+function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <Txt variant="overline">{title}</Txt>
+        {hint ? <Txt variant="caption">{hint}</Txt> : null}
+      </View>
+      <View style={styles.wrap}>{children}</View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+});

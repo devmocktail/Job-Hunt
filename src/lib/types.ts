@@ -1,0 +1,99 @@
+export type WorkMode = 'Office' | 'Hybrid' | 'Remote';
+export type Track = 'dotnet' | 'ai';
+export type ExperienceBand = '0-2' | '2-5';
+export type ChangeKind = 'KEYWORD' | 'REWRITE' | 'STRUCTURE';
+
+/** One honest resume edit for a job. REWRITE changes carry the current bullet and the new one. */
+export interface ResumeChange {
+  id: string;
+  kind: ChangeKind;
+  text: string;
+  before?: string;
+  after?: string;
+}
+
+export interface Contact {
+  name: string;
+  title: string;
+  relation: string;
+  linkedin: string;
+  /** LinkedIn connection note, 150–200 characters. */
+  note: string;
+  hook: string;
+}
+
+/** Match score parts, each 0–1. Score = 0.35 title + 0.35 skills + 0.15 domain + 0.15 logistics. */
+export interface Breakdown {
+  title: number;
+  skills: number;
+  domain: number;
+  logistics: number;
+}
+
+export interface Job {
+  id: string;
+  title: string;
+  company: string;
+  companyInfo: string;
+  url: string;
+  secondUrl?: string;
+  postedAt: string;
+  city: string;
+  workMode: WorkMode;
+  workModeDetail?: string;
+  experience: string;
+  track: Track;
+  breakdown: Breakdown;
+  matched: string[];
+  why: string[];
+  watchOuts: string[];
+  changes: ResumeChange[];
+  gaps: string[];
+  contact?: Contact;
+  backup?: string;
+  /** Job board the post came from. Missing means LinkedIn. */
+  source?: 'LinkedIn' | 'Naukri';
+  /** Only when the post discloses it, e.g. "6-10 Lacs P.A." */
+  salary?: string;
+  /** Naukri: the Apply button leads to the company's own site. */
+  applyOnCompanySite?: boolean;
+}
+
+export type AppStatus = 'saved' | 'applied' | 'interview' | 'offer' | 'closed';
+
+export interface Application {
+  jobId: string;
+  status: AppStatus;
+  savedAt: string;
+  appliedAt?: string;
+  noteSentAt?: string;
+  /** Ids of resume changes the user has made for this job. */
+  resumeDone: string[];
+  updatedAt: string;
+}
+
+export interface SkillGroup {
+  group: string;
+  items: string[];
+}
+
+export interface Profile {
+  name: string;
+  headline: string;
+  location: string;
+  currentRole: string;
+  startedAt: string;
+  education: string;
+  summary: string;
+  skills: SkillGroup[];
+  resumeFile?: { name: string; size?: number; uploadedAt: string };
+}
+
+export interface Preferences {
+  roles: Track[];
+  cities: string[];
+  includeOtherCities: boolean;
+  workModes: WorkMode[];
+  experience: ExperienceBand[];
+  refreshHour: number;
+}
