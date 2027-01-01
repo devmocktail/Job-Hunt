@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { checkAccess, dataSourceLabel } from '@/lib/api';
@@ -7,6 +7,9 @@ import { colors, fonts, radius } from '@/theme';
 import { Backdrop } from './Backdrop';
 import { Button } from './Button';
 import { Txt } from './Txt';
+
+const SLOW_MS = 2500;
+const WAKING = 'Waking up your Orbit server. This can take about a minute.';
 
 /**
  * A hosted Orbit server is private: it asks for its access key. This asks for it once per device,
@@ -18,12 +21,36 @@ export function AccessGate({ children }: { children: ReactNode }) {
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [slow, setSlow] = useState(false);
+  const waiting = state === 'checking' || busy;
+
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setTimeout(() => setSlow(true), SLOW_MS);
+    return () => {
+      clearTimeout(t);
+      setSlow(false);
+    };
+  }, [waiting]);
 
   useEffect(() => {
     checkAccess().then((r) => setState(r === 'needsKey' ? 'needsKey' : 'ok'));
   }, []);
 
-  if (state === 'checking') return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
+  if (state === 'checking') {
+    return (
+      <View style={styles.checking}>
+        {slow ? (
+          <>
+            <ActivityIndicator color={colors.violet} />
+            <Txt variant="body" style={{ color: colors.textDim, textAlign: 'center' }}>
+              {WAKING}
+            </Txt>
+          </>
+        ) : null}
+      </View>
+    );
+  }
   if (state === 'ok') return <>{children}</>;
 
   const submit = async () => {
@@ -66,6 +93,7 @@ export function AccessGate({ children }: { children: ReactNode }) {
             {error}
           </Txt>
         ) : null}
+        {busy && slow ? <Txt variant="small">{WAKING}</Txt> : null}
         <Button title="Connect" icon="key-outline" onPress={submit} loading={busy} disabled={!key.trim()} />
         <Txt variant="caption" style={{ textAlign: 'center' }}>
           {dataSourceLabel}
@@ -76,6 +104,7 @@ export function AccessGate({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  checking: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 32 },
   wrap: { flex: 1, paddingHorizontal: 24, gap: 16, justifyContent: 'center' },
   input: {
     height: 54,

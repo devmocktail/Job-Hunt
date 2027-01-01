@@ -25,7 +25,11 @@ const API_URL =
     : RAW_URL?.replace(/\/$/, '');
 
 const KEY_STORAGE = 'orbit.accessKey.v1';
+/** With a saved key the app can open on its saved jobs, so it doesn't wait long. */
 const ACCESS_TIMEOUT_MS = 8000;
+/** Without one it can do nothing, and a free host needs about a minute to wake a sleeping server. */
+const WAKE_TIMEOUT_MS = 90000;
+const WAKE_RETRY_MS = 3000;
 let accessKey: string | undefined = process.env.EXPO_PUBLIC_API_KEY || undefined;
 const headers = (): Record<string, string> => (accessKey ? { 'X-Orbit-Key': accessKey } : {});
 
@@ -46,11 +50,9 @@ export async function checkAccess(key?: string): Promise<'ok' | 'needsKey' | 'of
     if (saved) accessKey = saved;
   }
   const k = key ?? accessKey;
+  const timeout = key === undefined && k ? ACCESS_TIMEOUT_MS : WAKE_TIMEOUT_MS;
   try {
-    const res = await Promise.race([
-      fetch(`${API_URL}/api/status`, { headers: k ? { 'X-Orbit-Key': k } : {} }),
-      wait(ACCESS_TIMEOUT_MS).then(() => null), // the app shows nothing until this answers
-    ]);
+    const res = await Promise.race([statusOnceAwake(k, Date.now() + timeout), wait(timeout).then(() => null)]);
     if (res?.status === 401) return 'needsKey';
     if (!res?.ok) return 'offline'; // no answer, or an error that says nothing about the key
     if (key !== undefined) {
@@ -61,6 +63,17 @@ export async function checkAccess(key?: string): Promise<'ok' | 'needsKey' | 'of
   } catch {
     return 'offline';
   }
+}
+
+/** While a server wakes, its host can answer with an error or its own web page: ask again until Orbit answers. */
+async function statusOnceAwake(k: string | undefined, deadline: number): Promise<Response | null> {
+  while (Date.now() < deadline) {
+    const res = await fetch(`${API_URL}/api/status`, { headers: k ? { 'X-Orbit-Key': k } : {} });
+    const fromOrbit = res.headers.get('content-type')?.includes('json');
+    if (fromOrbit && res.status < 500) return res;
+    await wait(WAKE_RETRY_MS);
+  }
+  return null;
 }
 
 /** The server answers errors as problem+json; show its `detail` when there is one. */
