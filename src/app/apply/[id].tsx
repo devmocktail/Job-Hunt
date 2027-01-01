@@ -74,7 +74,7 @@ export default function ApplyKit() {
           ))}
         </View>
         <Txt variant="caption">
-          {progress} of 4 steps · Orbit never submits for you — you review the form and press submit yourself.
+          {progress} of 4 steps · JobOrbit never submits for you — you review the form and press submit yourself.
         </Txt>
 
         {allDone ? (

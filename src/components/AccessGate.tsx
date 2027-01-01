@@ -6,13 +6,14 @@ import { checkAccess, dataSourceLabel } from '@/lib/api';
 import { colors, fonts, radius } from '@/theme';
 import { Backdrop } from './Backdrop';
 import { Button } from './Button';
+import { Logo } from './Logo';
 import { Txt } from './Txt';
 
 const SLOW_MS = 2500;
-const WAKING = 'Waking up your Orbit server. This can take about a minute.';
+const WAKING = 'Waking up your JobOrbit server. This can take about a minute.';
 
 /**
- * A hosted Orbit server is private: it asks for its access key. This asks for it once per device,
+ * A hosted JobOrbit server is private: it asks for its access key. This asks for it once per device,
  * then shows the app. A server with no key, or one that can't be reached right now, goes straight in.
  */
 export function AccessGate({ children }: { children: ReactNode }) {
@@ -61,7 +62,7 @@ export function AccessGate({ children }: { children: ReactNode }) {
     const r = await checkAccess(k);
     setBusy(false);
     if (r === 'ok') setState('ok');
-    else setError(r === 'needsKey' ? 'That key did not work. Check it and try again.' : 'Could not reach your Orbit server. Check your internet and try again.');
+    else setError(r === 'needsKey' ? 'That key did not work. Check it and try again.' : 'Could not reach your JobOrbit server. Check your internet and try again.');
   };
 
   return (
@@ -71,9 +72,10 @@ export function AccessGate({ children }: { children: ReactNode }) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={[styles.wrap, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 }]}
       >
-        <Txt variant="title">Connect to your Orbit</Txt>
+        <Logo size={64} />
+        <Txt variant="title">Connect to JobOrbit</Txt>
         <Txt variant="body" style={{ color: colors.textDim }}>
-          Your Orbit server is private. Enter the access key you set on it. Each phone or browser asks once.
+          Your JobOrbit server is private. Enter the access key you set on it. Each phone or browser asks once.
         </Txt>
         <TextInput
           value={key}
@@ -105,7 +107,7 @@ export function AccessGate({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   checking: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 32 },
-  wrap: { flex: 1, paddingHorizontal: 24, gap: 16, justifyContent: 'center' },
+  wrap: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 24, gap: 16, justifyContent: 'center' },
   input: {
     height: 54,
     borderRadius: radius.md,

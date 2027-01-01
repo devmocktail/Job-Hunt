@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Orbit",
+    "name": "JobOrbit",
     "slug": "orbit",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -12,13 +12,14 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#070A14",
+        "backgroundColor": "#5B62FF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.orbit.jobhunt"
+      "package": "com.orbit.jobhunt",
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -33,7 +34,7 @@
         {
           "backgroundColor": "#070A14",
           "image": "./assets/splash-icon.png",
-          "imageWidth": 160
+          "imageWidth": 128
         }
       ],
       [

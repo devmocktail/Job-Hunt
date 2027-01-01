@@ -35,7 +35,7 @@ const headers = (): Record<string, string> => (accessKey ? { 'X-Orbit-Key': acce
 
 export class AccessKeyError extends Error {
   constructor() {
-    super('Your Orbit server needs your access key. Close and reopen the app to enter it.');
+    super('Your JobOrbit server needs your access key. Close and reopen the app to enter it.');
   }
 }
 

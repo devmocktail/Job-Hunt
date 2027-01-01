@@ -13,6 +13,7 @@ import { Card } from '@/components/Card';
 import { Tag } from '@/components/Chip';
 import { CompanyAvatar } from '@/components/CompanyAvatar';
 import { FadeIn } from '@/components/FadeIn';
+import { Logo } from '@/components/Logo';
 import { PrefsEditor } from '@/components/PrefsEditor';
 import { RadarGraphic } from '@/components/RadarGraphic';
 import { Txt } from '@/components/Txt';
@@ -81,10 +82,8 @@ export default function Onboarding() {
       <Backdrop />
       <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false}>
         <View style={styles.brand}>
-          <LinearGradient colors={gradients.brand} style={styles.logo}>
-            <Ionicons name="planet" size={18} color={colors.text} />
-          </LinearGradient>
-          <Txt style={styles.brandText}>Orbit</Txt>
+          <Logo size={34} />
+          <Txt style={styles.brandText}>JobOrbit</Txt>
         </View>
 
         {phase === 'welcome' ? <Welcome onPick={pick} onSample={pickSample} error={error} /> : null}
@@ -110,7 +109,7 @@ function Welcome({ onPick, onSample, error }: { onPick: () => void; onSample: ()
             in orbit.
           </Txt>
         </Txt>
-        <Txt variant="body">Upload your resume once. Every morning Orbit finds fresh jobs, scores them against you and preps each application — you stay in control and hit submit.</Txt>
+        <Txt variant="body">Upload your resume once. Every morning JobOrbit finds fresh jobs, scores them against you and preps each application — you stay in control and hit submit.</Txt>
       </FadeIn>
       <View style={{ gap: 14 }}>
         {FEATURES.map((f, i) => (
@@ -134,7 +133,7 @@ function Welcome({ onPick, onSample, error }: { onPick: () => void; onSample: ()
         <Button title="Upload your resume" icon="document-attach" onPress={onPick} />
         {isDemoMode ? <Button title="Use a sample profile" variant="ghost" size="md" onPress={onSample} /> : null}
         <Txt variant="caption" style={{ textAlign: 'center' }}>
-          {isDemoMode ? 'PDF or Word. Demo mode: nothing leaves your phone.' : 'PDF or Word (.docx). Your Orbit server has Claude read it.'}
+          {isDemoMode ? 'PDF or Word. Demo mode: nothing leaves your phone.' : 'PDF or Word (.docx). Your JobOrbit server has Claude read it.'}
         </Txt>
       </FadeIn>
     </View>
@@ -213,7 +212,7 @@ function Review({ profile, prefs, setPrefs, onFinish }: { profile: Profile; pref
     <View style={{ gap: 22 }}>
       <FadeIn style={{ gap: 6 }}>
         <Txt variant="title">Looks right?</Txt>
-        <Txt variant="body">This is what Orbit read from your resume. You can change it any time in Profile.</Txt>
+        <Txt variant="body">This is what JobOrbit read from your resume. You can change it any time in Profile.</Txt>
       </FadeIn>
 
       <FadeIn delay={80}>
@@ -244,7 +243,7 @@ function Review({ profile, prefs, setPrefs, onFinish }: { profile: Profile; pref
         <FadeIn delay={140} style={styles.demo}>
           <Ionicons name="flask" size={16} color={colors.amber} />
           <Txt variant="caption" style={{ flex: 1, color: '#E3C38A' }}>
-            Demo mode: this is a made-up profile. Once the backend is connected, Orbit reads any resume you upload.
+            Demo mode: this is a made-up profile. Once the backend is connected, JobOrbit reads any resume you upload.
           </Txt>
         </FadeIn>
       ) : null}
@@ -278,7 +277,6 @@ function Fact({ icon, text }: { icon: 'briefcase' | 'school'; text: string }) {
 const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 22, gap: 18, maxWidth: 560, width: '100%', alignSelf: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  logo: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   brandText: { fontFamily: fonts.extrabold, fontSize: 20, color: colors.text, letterSpacing: -0.4 },
   radarWrap: { alignItems: 'center', justifyContent: 'center', paddingVertical: 6 },
   radarGlow: { position: 'absolute', width: 210, height: 210, borderRadius: 105, backgroundColor: 'rgba(124,92,255,0.22)', boxShadow: '0px 0px 90px rgba(124,92,255,0.55)' },

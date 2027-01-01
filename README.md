@@ -1,9 +1,9 @@
-# Orbit — job radar for iOS and Android
+# JobOrbit — job radar for iOS and Android
 
 Upload your resume, get a daily list of matching .NET and AI jobs, and work through each application
 with a ready-made kit: resume tweaks, the job link, an intro note for the recruiter, and a follow-up reminder.
 
-**Orbit never submits for you.** You review every form and press submit yourself.
+**JobOrbit never submits for you.** You review every form and press submit yourself.
 
 ## Run it on your phone
 

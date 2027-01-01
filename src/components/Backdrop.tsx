@@ -10,6 +10,8 @@ export function Backdrop({ tint = 'violet' }: { tint?: 'violet' | 'mint' }) {
   return (
     <View style={[StyleSheet.absoluteFill, styles.root]}>
       <LinearGradient colors={[top, mid, 'rgba(7,10,20,0)']} locations={[0, 0.45, 1]} start={{ x: 0.1, y: 0 }} end={{ x: 0.7, y: 1 }} style={styles.glow} />
+      {/* On a wide screen the diagonal glow is still bright at its bottom edge: fade it out so no line shows. */}
+      <LinearGradient colors={['rgba(7,10,20,0)', colors.bg]} locations={[0.35, 1]} style={styles.glow} />
     </View>
   );
 }

@@ -158,7 +158,7 @@ export default function Today() {
             <RadarGraphic size={120} blips={[]} />
             <Txt variant="h3">No matches with these filters</Txt>
             <Txt variant="small" style={{ textAlign: 'center' }}>
-              Try adding more cities or work setups. Orbit hides anything below a 55% match.
+              Try adding more cities or work setups. JobOrbit hides anything below a 55% match.
             </Txt>
             {!state.prefs.includeOtherCities ? (
               <Button title="Show the rest of India" size="md" variant="secondary" icon="earth" onPress={() => dispatch({ type: 'setPrefs', prefs: { includeOtherCities: true } })} />

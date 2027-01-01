@@ -59,7 +59,7 @@ export default function ProfileScreen() {
   }
 
   function startOver() {
-    confirm('Start over?', 'This clears your profile, saved jobs and application history on this device.' + (isDemoMode ? '' : ' Your Orbit server keeps its copy of your resume.'), async () => {
+    confirm('Start over?', 'This clears your profile, saved jobs and application history on this device.' + (isDemoMode ? '' : ' Your JobOrbit server keeps its copy of your resume.'), async () => {
       await clearStorage();
       dispatch({ type: 'reset' });
       router.replace('/onboarding');
@@ -115,7 +115,7 @@ export default function ProfileScreen() {
         </FadeIn>
 
         <FadeIn delay={140}>
-          <SectionCard icon="layers" title="Skills Orbit matches on">
+          <SectionCard icon="layers" title="Skills JobOrbit matches on">
             <View style={{ gap: 14 }}>
               {profile.skills.map((g) => (
                 <View key={g.group} style={{ gap: 8 }}>
@@ -135,7 +135,7 @@ export default function ProfileScreen() {
           <SectionCard icon="options" iconColor={colors.sky} title="Job search">
             <PrefsEditor prefs={state.prefs} onChange={(p) => dispatch({ type: 'setPrefs', prefs: p })} />
             <Txt variant="caption" style={{ marginTop: 14 }}>
-              {isDemoMode ? 'Changes apply to Today straight away.' : 'Orbit looks for new matches when you change these. New cities can take a few minutes.'}
+              {isDemoMode ? 'Changes apply to Today straight away.' : 'JobOrbit looks for new matches when you change these. New cities can take a few minutes.'}
             </Txt>
           </SectionCard>
         </FadeIn>
@@ -161,7 +161,7 @@ export default function ProfileScreen() {
         <FadeIn delay={260}>
           <Button title="Start over" icon="refresh-outline" variant="ghost" size="md" onPress={startOver} />
           <Txt variant="caption" style={{ textAlign: 'center' }}>
-            {isDemoMode ? 'Orbit 1.0 · your data stays on this device' : 'Orbit 1.0 · applications stay on this device. Your resume and search settings are on your Orbit server, and Claude reads your resume.'}
+            {isDemoMode ? 'JobOrbit 1.1 · your data stays on this device' : 'JobOrbit 1.1 · applications stay on this device. Your resume and search settings are on your JobOrbit server, and Claude reads your resume.'}
           </Txt>
         </FadeIn>
       </ScrollView>
