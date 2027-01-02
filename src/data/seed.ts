@@ -185,4 +185,8 @@ export const SAMPLE_PROFILE: Profile = {
     { group: 'AI', items: ['LLMs', 'Prompt engineering'] },
     { group: 'Tools', items: ['Git', 'CI/CD', 'Unit testing'] },
   ],
+  roles: [
+    { key: 'dotnet', label: '.NET' },
+    { key: 'ai', label: 'AI' },
+  ],
 };

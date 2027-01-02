@@ -19,7 +19,7 @@ import { TopPickCard } from '@/components/TopPickCard';
 import { Txt } from '@/components/Txt';
 import { dataSourceLabel } from '@/lib/api';
 import { tap } from '@/lib/haptics';
-import { firstName, inPreferredCity, isFresh, rankJobs, score } from '@/lib/jobs';
+import { activeRoles, firstName, inPreferredCity, isFresh, rankJobs, score } from '@/lib/jobs';
 import { useStore } from '@/lib/store';
 import type { Track } from '@/lib/types';
 import { colors, fonts, gradients, radius, TAB_BAR_SPACE } from '@/theme';
@@ -36,9 +36,12 @@ export default function Today() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { state, dispatch, refresh } = useStore();
-  const [track, setTrack] = useState<TrackFilter>('all');
+  const [picked, setTrack] = useState<TrackFilter>('all');
+  const active = activeRoles(state.prefs, state.profile);
+  const roles = (state.profile?.roles ?? []).filter((r) => active.includes(r.key));
+  const track = roles.some((r) => r.key === picked) ? picked : 'all'; // the role can go with a new resume
 
-  const ranked = useMemo(() => rankJobs(state.jobs, state.prefs), [state.jobs, state.prefs]);
+  const ranked = useMemo(() => rankJobs(state.jobs, state.prefs, state.profile), [state.jobs, state.prefs, state.profile]);
   const visible = useMemo(() => (track === 'all' ? ranked : ranked.filter((j) => j.track === track)), [ranked, track]);
   const topPicks = useMemo(() => visible.filter((j) => inPreferredCity(j, state.prefs) || j.workMode === 'Remote').slice(0, 3), [visible, state.prefs]);
 
@@ -117,8 +120,9 @@ export default function Today() {
         {/* Filters */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
           <Chip label="All" selected={track === 'all'} count={ranked.length} onPress={() => setTrack('all')} />
-          <Chip label=".NET" icon="code-slash" selected={track === 'dotnet'} count={ranked.filter((j) => j.track === 'dotnet').length} onPress={() => setTrack('dotnet')} />
-          <Chip label="AI" icon="sparkles" selected={track === 'ai'} count={ranked.filter((j) => j.track === 'ai').length} onPress={() => setTrack('ai')} />
+          {roles.length > 1
+            ? roles.map((r) => <Chip key={r.key} label={r.label} icon="briefcase" selected={track === r.key} count={ranked.filter((j) => j.track === r.key).length} onPress={() => setTrack(r.key)} />)
+            : null}
           <View style={styles.divider} />
           <Chip
             label="Rest of India"

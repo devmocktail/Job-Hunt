@@ -71,9 +71,17 @@ export function inExperienceBands(text: string, bands: ExperienceBand[]) {
   return bands.some((b) => (b === '0-2' ? lo < 2 : lo < 5 && hi >= 2 && !(lo < 2 && hi === 2)));
 }
 
-export function matchesPrefs(job: Job, prefs: Preferences) {
+/** The resume's roles that are switched on: all of them when none of the picked ones belong to this resume. */
+export function activeRoles(prefs: Preferences, profile: Profile | null) {
+  const keys = (profile?.roles ?? []).map((r) => r.key);
+  const picked = keys.filter((k) => prefs.roles.includes(k));
+  return picked.length ? picked : keys;
+}
+
+export function matchesPrefs(job: Job, prefs: Preferences, profile: Profile | null) {
   if (score(job) < MIN_SCORE) return false;
-  if (!prefs.roles.includes(job.track)) return false;
+  const roles = activeRoles(prefs, profile);
+  if (roles.length && !roles.includes(job.track)) return false;
   if (!prefs.workModes.includes(job.workMode)) return false;
   // A live server filters on the post's own experience level, which is more exact than its display text.
   if (isDemoMode && !inExperienceBands(job.experience, prefs.experience)) return false;
@@ -84,7 +92,7 @@ export function matchesPrefs(job: Job, prefs: Preferences) {
 /** Identifies a search: the same key means the server would be asked the same thing about the same resume. */
 export function searchKey(prefs: Preferences, profile: Profile | null) {
   const list = (items: string[]) => [...items].sort().join(',');
-  return [list(prefs.roles), list(prefs.cities), prefs.includeOtherCities, list(prefs.workModes), list(prefs.experience), profile?.resumeFile?.uploadedAt ?? ''].join('|');
+  return [list(activeRoles(prefs, profile)), list(prefs.cities), prefs.includeOtherCities, list(prefs.workModes), list(prefs.experience), profile?.resumeFile?.uploadedAt ?? ''].join('|');
 }
 
 /** When today's (or, before that hour, yesterday's) morning run was due, plus a few minutes for it to start. */
@@ -101,9 +109,9 @@ export function needsRefresh(s: { lastRefresh?: string; fetchedFor?: string; pre
 }
 
 /** Preferred cities first, then by score. */
-export function rankJobs(jobs: Job[], prefs: Preferences) {
+export function rankJobs(jobs: Job[], prefs: Preferences, profile: Profile | null) {
   return jobs
-    .filter((j) => matchesPrefs(j, prefs))
+    .filter((j) => matchesPrefs(j, prefs, profile))
     .sort((a, b) => {
       const ca = inPreferredCity(a, prefs) ? 1 : 0;
       const cb = inPreferredCity(b, prefs) ? 1 : 0;
@@ -143,4 +151,6 @@ export function experienceLabel(startedAt: string, now = new Date()) {
   return m ? `${y} yr ${m} mo` : `${y} yr`;
 }
 
-export const TRACK_LABEL = { dotnet: '.NET', ai: 'AI' } as const;
+const OLD_TRACKS: Record<string, string> = { dotnet: '.NET', ai: 'AI' };
+
+export const trackLabel = (job: Job) => job.trackLabel || OLD_TRACKS[job.track] || job.track;

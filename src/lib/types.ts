@@ -1,5 +1,6 @@
 export type WorkMode = 'Office' | 'Hybrid' | 'Remote';
-export type Track = 'dotnet' | 'ai';
+/** Key of one of the resume's target roles, e.g. 'jira-admin'. */
+export type Track = string;
 export type ExperienceBand = '0-2' | '2-5';
 export type ChangeKind = 'KEYWORD' | 'REWRITE' | 'STRUCTURE';
 
@@ -43,6 +44,8 @@ export interface Job {
   workModeDetail?: string;
   experience: string;
   track: Track;
+  /** The role's name. Missing on jobs saved before roles came from the resume. */
+  trackLabel?: string;
   breakdown: Breakdown;
   matched: string[];
   why: string[];
@@ -72,6 +75,11 @@ export interface Application {
   updatedAt: string;
 }
 
+export interface RoleOption {
+  key: Track;
+  label: string;
+}
+
 export interface SkillGroup {
   group: string;
   items: string[];
@@ -86,10 +94,13 @@ export interface Profile {
   education: string;
   summary: string;
   skills: SkillGroup[];
+  /** Jobs the resume points to; the search uses these. Missing on profiles saved before the server worked them out. */
+  roles?: RoleOption[];
   resumeFile?: { name: string; size?: number; uploadedAt: string };
 }
 
 export interface Preferences {
+  /** Picked roles. Empty means all of the resume's roles. */
   roles: Track[];
   cities: string[];
   includeOtherCities: boolean;

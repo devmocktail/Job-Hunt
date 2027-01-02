@@ -2,9 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
-import { fetchJobs } from './api';
+import { fetchJobs, fetchRoles } from './api';
 import { needsRefresh, searchKey } from './jobs';
-import type { AppStatus, Application, Job, Preferences, Profile } from './types';
+import type { AppStatus, Application, Job, Preferences, Profile, RoleOption } from './types';
 
 const STORAGE_KEY = 'orbit:v1';
 /** Wait for the user to finish tapping filters before asking the server again. */
@@ -13,7 +13,7 @@ const REFRESH_DELAY_MS = 1000;
 const PARTIAL_POLL_MS = 15_000;
 
 export const DEFAULT_PREFS: Preferences = {
-  roles: ['dotnet', 'ai'],
+  roles: [],
   cities: ['Bengaluru'],
   includeOtherCities: false,
   workModes: ['Office', 'Hybrid'],
@@ -53,6 +53,7 @@ type Action =
   | { type: 'toggleSave'; jobId: string }
   | { type: 'status'; jobId: string; status: AppStatus }
   | { type: 'toggleChange'; jobId: string; changeId: string }
+  | { type: 'roles'; roles: RoleOption[]; prefs: Preferences }
   | { type: 'noteSent'; jobId: string }
   | { type: 'remove'; jobId: string }
   | { type: 'reset' };
@@ -118,7 +119,14 @@ function reducer(state: State, action: Action): State {
     case 'onboard':
       return { ...state, onboarded: true, profile: action.profile, prefs: action.prefs, error: undefined };
     case 'setProfile':
-      return { ...state, profile: action.profile, error: undefined };
+      // The roles picked before belong to the previous resume.
+      return { ...state, profile: action.profile, prefs: { ...state.prefs, roles: [] }, error: undefined };
+    case 'roles': {
+      if (!state.profile) return state;
+      const profile = { ...state.profile, roles: action.roles };
+      // The jobs on screen came from a search for these same roles, so this alone must not start another one.
+      return { ...state, profile, fetchedFor: state.prefs === action.prefs ? searchKey(state.prefs, profile) : state.fetchedFor };
+    }
     case 'setPrefs':
       return { ...state, prefs: { ...state.prefs, ...action.prefs }, error: undefined };
     case 'loading':
@@ -222,6 +230,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     inFlight.current = false;
     dispatch(result);
+    // A profile saved by an older version has no roles yet: take them from the server once it has worked them out.
+    if (result.type === 'jobs' && profile && !profile.roles?.length) {
+      const roles = await fetchRoles(profile).catch(() => []);
+      if (roles.length && latest.current.profile === profile) dispatch({ type: 'roles', roles, prefs });
+    }
   }, []);
   const refresh = useCallback(() => load(false), [load]);
 

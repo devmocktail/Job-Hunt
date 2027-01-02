@@ -133,7 +133,7 @@ export default function ProfileScreen() {
 
         <FadeIn delay={180}>
           <SectionCard icon="options" iconColor={colors.sky} title="Job search">
-            <PrefsEditor prefs={state.prefs} onChange={(p) => dispatch({ type: 'setPrefs', prefs: p })} />
+            <PrefsEditor prefs={state.prefs} profile={profile} onChange={(p) => dispatch({ type: 'setPrefs', prefs: p })} />
             <Txt variant="caption" style={{ marginTop: 14 }}>
               {isDemoMode ? 'Changes apply to Today straight away.' : 'JobOrbit looks for new matches when you change these. New cities can take a few minutes.'}
             </Txt>

@@ -4,7 +4,7 @@ import type { DocumentPickerAsset } from 'expo-document-picker';
 import { File as ExpoFile } from 'expo-file-system';
 
 import { SAMPLE_PROFILE, SEED_JOBS } from '@/data/seed';
-import type { Job, Preferences, Profile } from './types';
+import type { Job, Preferences, Profile, RoleOption } from './types';
 
 /**
  * Backend contract (ASP.NET Core, see ../orbit-api):
@@ -112,6 +112,15 @@ export async function fetchJobs(prefs: Preferences): Promise<JobsResult> {
   const res = await fetch(`${API_URL}/api/jobs?${q}`, { headers: headers() });
   if (!res.ok) throw await failure(res, "Couldn't load jobs");
   return { jobs: (await res.json()) as Job[], partial: res.headers.get('X-Orbit-Refreshing') === 'true' };
+}
+
+/** The roles the server worked out for this resume; none while it holds someone else's. */
+export async function fetchRoles(profile: Profile): Promise<RoleOption[]> {
+  if (!API_URL) return [];
+  const res = await fetch(`${API_URL}/api/profile`, { headers: headers() });
+  if (!res.ok) return [];
+  const theirs = (await res.json()) as Profile;
+  return theirs.name === profile.name ? (theirs.roles ?? []) : [];
 }
 
 export async function uploadResume(asset: DocumentPickerAsset): Promise<Profile> {

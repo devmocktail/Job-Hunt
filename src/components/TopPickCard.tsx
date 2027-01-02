@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 
-import { score, TRACK_LABEL } from '@/lib/jobs';
+import { score, trackLabel } from '@/lib/jobs';
 import type { Job } from '@/lib/types';
 import { colors, fonts, gradients, matchTone, radius } from '@/theme';
 import { CompanyAvatar } from './CompanyAvatar';
@@ -25,7 +25,7 @@ export function TopPickCard({ job, rank, width, onPress }: { job: Job; rank: num
               <Txt variant="bodyStrong" numberOfLines={1}>
                 {job.company}
               </Txt>
-              <Txt variant="caption">{TRACK_LABEL[job.track]} · {job.experience}</Txt>
+              <Txt variant="caption">{trackLabel(job)} · {job.experience}</Txt>
             </View>
             <View style={styles.rank}>
               <Ionicons name="sparkles" size={11} color={colors.text} />

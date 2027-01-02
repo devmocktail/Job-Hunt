@@ -16,7 +16,7 @@ import { MatchRing } from '@/components/MatchRing';
 import { StatusPill } from '@/components/StatusPill';
 import { useToast } from '@/components/Toast';
 import { Txt } from '@/components/Txt';
-import { ago, score, shortDate, TRACK_LABEL } from '@/lib/jobs';
+import { ago, score, shortDate, trackLabel } from '@/lib/jobs';
 import { openJobPost } from '@/lib/openPost';
 import { useJob, useStore } from '@/lib/store';
 import { colors, fonts, matchTone, radius } from '@/theme';
@@ -81,7 +81,7 @@ export default function JobScreen() {
           <Txt variant="title">{job.title}</Txt>
           <JobMeta job={job} />
           <View style={styles.tagRow}>
-            <Tag label={TRACK_LABEL[job.track]} tone="violet" />
+            <Tag label={trackLabel(job)} tone="violet" />
             <Tag label={job.experience} />
             <Tag label={`Posted ${shortDate(job.postedAt)}`} />
             {job.salary ? <Tag label={job.salary} tone="mint" /> : null}

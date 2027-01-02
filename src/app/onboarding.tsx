@@ -253,7 +253,7 @@ function Review({ profile, prefs, setPrefs, onFinish }: { profile: Profile; pref
         <Txt variant="small">Picked from your resume and your Bengaluru priority.</Txt>
       </FadeIn>
       <FadeIn delay={260}>
-        <PrefsEditor prefs={prefs} onChange={(p) => setPrefs({ ...prefs, ...p })} />
+        <PrefsEditor prefs={prefs} profile={profile} onChange={(p) => setPrefs({ ...prefs, ...p })} />
       </FadeIn>
 
       <FadeIn delay={320}>
