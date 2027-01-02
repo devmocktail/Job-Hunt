@@ -92,7 +92,7 @@ export function matchesPrefs(job: Job, prefs: Preferences, profile: Profile | nu
 /** Identifies a search: the same key means the server would be asked the same thing about the same resume. */
 export function searchKey(prefs: Preferences, profile: Profile | null) {
   const list = (items: string[]) => [...items].sort().join(',');
-  return [list(activeRoles(prefs, profile)), list(prefs.cities), prefs.includeOtherCities, list(prefs.workModes), list(prefs.experience), profile?.resumeFile?.uploadedAt ?? ''].join('|');
+  return [list(activeRoles(prefs, profile)), list(prefs.cities), prefs.includeOtherCities, list(prefs.workModes), list(prefs.experience), `${profile?.resumeFile?.uploadedAt ?? ''}${profile?.editedAt ?? ''}`].join('|');
 }
 
 /** When today's (or, before that hour, yesterday's) morning run was due, plus a few minutes for it to start. */
@@ -141,7 +141,8 @@ export function firstName(fullName: string) {
   return parts[0] ?? fullName;
 }
 
-export function experienceLabel(startedAt: string, now = new Date()) {
+export function experienceLabel({ years, startedAt }: Pick<Profile, 'years' | 'startedAt'>, now = new Date()) {
+  if (years !== undefined) return years === 0 ? 'Fresher' : `${years} yr${years === 1 ? '' : 's'}`;
   const s = new Date(startedAt);
   if (Number.isNaN(s.getTime())) return 'Not stated'; // the resume gave no start date
   const months = Math.max(0, (now.getFullYear() - s.getFullYear()) * 12 + (now.getMonth() - s.getMonth()));

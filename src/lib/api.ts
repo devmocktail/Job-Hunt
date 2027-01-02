@@ -4,12 +4,13 @@ import type { DocumentPickerAsset } from 'expo-document-picker';
 import { File as ExpoFile } from 'expo-file-system';
 
 import { SAMPLE_PROFILE, SEED_JOBS } from '@/data/seed';
-import type { Job, Preferences, Profile, RoleOption } from './types';
+import type { Job, Preferences, Profile, ProfileEdit, RoleOption } from './types';
 
 /**
  * Backend contract (ASP.NET Core, see ../orbit-api):
- *   POST /api/resume   multipart "file"  → Profile   (Claude reads the resume)
- *   GET  /api/jobs?roles=&cities=&otherCities=&modes=&exp=&hour= → Job[] (Apify fetch + Claude scoring, refreshed daily)
+ *   POST /api/resume   multipart "file"  → Profile
+ *   PUT  /api/profile  ProfileEdit       → Profile   (corrections to what was read)
+ *   GET  /api/jobs?roles=&cities=&otherCities=&modes=&exp=&hour= → Job[] (Apify fetch + scoring, refreshed daily)
  * Without EXPO_PUBLIC_API_URL the app runs on made-up demo data.
  * EXPO_PUBLIC_API_URL=same-origin is for the web build the Orbit server hosts itself: it calls the
  * address the page was opened from.
@@ -84,7 +85,7 @@ async function failure(res: Response, fallback: string) {
 }
 
 export const isDemoMode = !API_URL;
-/** PDF goes to Claude as is; the server pulls the text out of .docx. Old binary .doc isn't supported. */
+/** Old binary .doc isn't supported. */
 export const RESUME_TYPES = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
 export const dataSourceLabel = API_URL ? API_URL.replace(/^https?:\/\//, '') : 'Demo data';
 
@@ -123,22 +124,39 @@ export async function fetchRoles(profile: Profile): Promise<RoleOption[]> {
   return theirs.name === profile.name ? (theirs.roles ?? []) : [];
 }
 
+export async function saveProfile(profile: Profile, edit: ProfileEdit): Promise<Profile> {
+  const editedAt = new Date().toISOString();
+  if (!API_URL) {
+    const roles = edit.roles.map((label) => profile.roles?.find((r) => r.label === label) ?? { key: label.toLowerCase().replace(/[^a-z0-9]+/g, '-'), label });
+    return { ...profile, ...edit, roles, editedAt };
+  }
+  const res = await fetch(`${API_URL}/api/profile`, {
+    method: 'PUT',
+    headers: { ...headers(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...edit, of: profile.name }),
+  });
+  if (!res.ok) throw await failure(res, "Couldn't save your changes");
+  return { ...((await res.json()) as Profile), resumeFile: profile.resumeFile, editedAt };
+}
+
 export async function uploadResume(asset: DocumentPickerAsset): Promise<Profile> {
   const resumeFile = { name: asset.name, size: asset.size, uploadedAt: new Date().toISOString() };
   if (!API_URL) {
     await wait(2600);
     return { ...SAMPLE_PROFILE, resumeFile };
   }
+  // Some resumes show the name only in a picture: the server then takes it from the file's name.
+  const named = { ...headers(), 'X-File-Name': encodeURIComponent(asset.name) };
   let init: RequestInit;
   if (Platform.OS === 'web' && asset.file) {
     const form = new FormData();
     form.append('file', asset.file);
-    init = { method: 'POST', body: form, headers: headers() };
+    init = { method: 'POST', body: form, headers: named };
   } else {
     // On a phone, Expo's fetch can't put a picked file into a form, so send the file's bytes
     // as the body. The server tells PDF from Word by the bytes themselves.
     const bytes = new Uint8Array(await new ExpoFile(asset.uri).arrayBuffer());
-    init = { method: 'POST', body: bytes, headers: { ...headers(), 'Content-Type': 'application/octet-stream' } };
+    init = { method: 'POST', body: bytes, headers: { ...named, 'Content-Type': 'application/octet-stream' } };
   }
   const res = await fetch(`${API_URL}/api/resume`, init);
   if (!res.ok) throw await failure(res, "Couldn't read the resume");

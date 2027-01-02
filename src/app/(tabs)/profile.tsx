@@ -91,7 +91,7 @@ export default function ProfileScreen() {
               </View>
               <Txt variant="small">{profile.summary}</Txt>
               <View style={styles.facts}>
-                <Fact icon="briefcase-outline" label="Experience" value={experienceLabel(profile.startedAt)} />
+                <Fact icon="briefcase-outline" label="Experience" value={experienceLabel(profile)} />
                 <Fact icon="business-outline" label="Now at" value={(profile.currentRole.split('·')[1]?.trim() ?? profile.currentRole) || 'Not stated'} />
                 <Fact icon="school-outline" label="Degree" value={profile.education.split('·')[0].trim() || 'Not stated'} />
               </View>
@@ -127,6 +127,7 @@ export default function ProfileScreen() {
                   </View>
                 </View>
               ))}
+              <Button title="Edit skills, experience or job titles" size="sm" variant="secondary" icon="create-outline" onPress={() => router.push('/edit-profile')} />
             </View>
           </SectionCard>
         </FadeIn>
@@ -161,7 +162,7 @@ export default function ProfileScreen() {
         <FadeIn delay={260}>
           <Button title="Start over" icon="refresh-outline" variant="ghost" size="md" onPress={startOver} />
           <Txt variant="caption" style={{ textAlign: 'center' }}>
-            {isDemoMode ? 'JobOrbit 1.1 · your data stays on this device' : 'JobOrbit 1.1 · applications stay on this device. Your resume and search settings are on your JobOrbit server, and Claude reads your resume.'}
+            {isDemoMode ? 'JobOrbit 1.2 · your data stays on this device' : `JobOrbit 1.2 · applications stay on this device. Your resume and search settings are on your JobOrbit server${profile.usesClaude ? ', and Claude reads your resume' : ''}.`}
           </Txt>
         </FadeIn>
       </ScrollView>

@@ -15,6 +15,7 @@ import { CompanyAvatar } from '@/components/CompanyAvatar';
 import { FadeIn } from '@/components/FadeIn';
 import { Logo } from '@/components/Logo';
 import { PrefsEditor } from '@/components/PrefsEditor';
+import { ProfileEditor } from '@/components/ProfileEditor';
 import { RadarGraphic } from '@/components/RadarGraphic';
 import { Txt } from '@/components/Txt';
 import { SAMPLE_PROFILE } from '@/data/seed';
@@ -25,7 +26,7 @@ import { DEFAULT_PREFS, useStore } from '@/lib/store';
 import type { Preferences, Profile } from '@/lib/types';
 import { colors, fonts, gradients, radius, USE_NATIVE_DRIVER } from '@/theme';
 
-type Phase = 'welcome' | 'scanning' | 'review';
+type Phase = 'welcome' | 'scanning' | 'review' | 'edit';
 
 const SCAN_STEPS = ['Reading your experience', 'Pulling out your skills', 'Working out target roles', 'Tuning your radar'];
 
@@ -80,7 +81,7 @@ export default function Onboarding() {
   return (
     <View style={{ flex: 1 }}>
       <Backdrop />
-      <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }]} showsVerticalScrollIndicator={false}>
         <View style={styles.brand}>
           <Logo size={34} />
           <Txt style={styles.brandText}>JobOrbit</Txt>
@@ -88,7 +89,8 @@ export default function Onboarding() {
 
         {phase === 'welcome' ? <Welcome onPick={pick} onSample={pickSample} error={error} /> : null}
         {phase === 'scanning' ? <Scanning fileName={fileName} done={!!profile} onDone={goReview} /> : null}
-        {phase === 'review' && profile ? <Review profile={profile} prefs={prefs} setPrefs={setPrefs} onFinish={finish} /> : null}
+        {phase === 'review' && profile ? <Review profile={profile} prefs={prefs} setPrefs={setPrefs} onFinish={finish} onEdit={() => setPhase('edit')} /> : null}
+        {phase === 'edit' && profile ? <ProfileEditor profile={profile} onSaved={(p) => { setProfile(p); setPrefs({ ...prefs, roles: [] }); goReview(); }} onCancel={goReview} /> : null}
       </ScrollView>
       <StatusScrim />
     </View>
@@ -133,7 +135,7 @@ function Welcome({ onPick, onSample, error }: { onPick: () => void; onSample: ()
         <Button title="Upload your resume" icon="document-attach" onPress={onPick} />
         {isDemoMode ? <Button title="Use a sample profile" variant="ghost" size="md" onPress={onSample} /> : null}
         <Txt variant="caption" style={{ textAlign: 'center' }}>
-          {isDemoMode ? 'PDF or Word. Demo mode: nothing leaves your phone.' : 'PDF or Word (.docx). Your JobOrbit server has Claude read it.'}
+          {isDemoMode ? 'PDF or Word. Demo mode: nothing leaves your phone.' : 'PDF or Word (.docx). Your JobOrbit server reads it.'}
         </Txt>
       </FadeIn>
     </View>
@@ -206,13 +208,13 @@ function Scanning({ fileName, done, onDone }: { fileName: string; done: boolean;
   );
 }
 
-function Review({ profile, prefs, setPrefs, onFinish }: { profile: Profile; prefs: Preferences; setPrefs: (p: Preferences) => void; onFinish: () => void }) {
+function Review({ profile, prefs, setPrefs, onFinish, onEdit }: { profile: Profile; prefs: Preferences; setPrefs: (p: Preferences) => void; onFinish: () => void; onEdit: () => void }) {
   const skills = profile.skills.flatMap((g) => g.items);
   return (
     <View style={{ gap: 22 }}>
       <FadeIn style={{ gap: 6 }}>
         <Txt variant="title">Looks right?</Txt>
-        <Txt variant="body">This is what JobOrbit read from your resume. You can change it any time in Profile.</Txt>
+        <Txt variant="body">This is what JobOrbit read from your resume. Fix anything it got wrong, now or later in Profile.</Txt>
       </FadeIn>
 
       <FadeIn delay={80}>
@@ -226,7 +228,7 @@ function Review({ profile, prefs, setPrefs, onFinish }: { profile: Profile; pref
               </View>
             </View>
             <View style={styles.factRow}>
-              <Fact icon="briefcase" text={[profile.startedAt && experienceLabel(profile.startedAt), profile.currentRole.split('·')[1]?.trim() ?? profile.currentRole].filter(Boolean).join(' · ') || 'Not stated'} />
+              <Fact icon="briefcase" text={[(profile.startedAt || profile.years !== undefined) && experienceLabel(profile), profile.currentRole.split('·')[1]?.trim() ?? profile.currentRole].filter(Boolean).join(' · ') || 'Not stated'} />
               <Fact icon="school" text={profile.education.split('·')[0].trim() || 'Not stated'} />
             </View>
             <View style={styles.skillWrap}>
@@ -235,6 +237,7 @@ function Review({ profile, prefs, setPrefs, onFinish }: { profile: Profile; pref
               ))}
               {skills.length > 12 ? <Tag label={`+${skills.length - 12} more`} /> : null}
             </View>
+            <Button title="Fix something" size="sm" variant="secondary" icon="create-outline" onPress={onEdit} />
           </View>
         </LinearGradient>
       </FadeIn>

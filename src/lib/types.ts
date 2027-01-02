@@ -96,7 +96,22 @@ export interface Profile {
   skills: SkillGroup[];
   /** Jobs the resume points to; the search uses these. Missing on profiles saved before the server worked them out. */
   roles?: RoleOption[];
+  /** Work experience in years, as read from the resume or corrected by the user. */
+  years?: number;
+  /** The server has Claude read resumes. Otherwise it reads them itself and no AI company sees them. */
+  usesClaude?: boolean;
+  /** When the user last corrected the profile: the jobs are then scored again. */
+  editedAt?: string;
   resumeFile?: { name: string; size?: number; uploadedAt: string };
+}
+
+/** Corrections to what was read from the resume. */
+export interface ProfileEdit {
+  name: string;
+  years?: number;
+  /** Job titles to search for. */
+  roles: string[];
+  skills: SkillGroup[];
 }
 
 export interface Preferences {
